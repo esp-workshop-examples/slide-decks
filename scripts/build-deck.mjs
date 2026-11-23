@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+// Expand <!-- include: path --> lines in a presentation, then render it to PDF with Marp.
+// <!-- download: path --> lines become links to the file on the GitHub Pages site.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, basename, resolve, relative, join, sep } from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
+const OUT_DIR = join(ROOT, 'build');
+const INCLUDE = /^<!--\s*include:\s*(\S+)\s*-->\s*$/;
+const DOWNLOAD = /^<!--\s*download:\s*(\S+)\s*-->\s*$/;
+const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n/;
+const LINK = /(\]\(|\b(?:src|href)=")([^)"\s]+)/g;
+export const FILES_DIR = 'files';
+
+const isRelative = (p) => !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(p);
+
+function pagesUrl(owner, repo) {
+  owner = owner.toLowerCase();
+  return repo.toLowerCase() === `${owner}.github.io` ? `https://${owner}.github.io` : `https://${owner}.github.io/${repo}`;
+}
+
+// The site URL: PAGES_URL, else from GITHUB_REPOSITORY (set in GitHub Actions), else from the origin remote.
+export function siteUrl() {
+  if (process.env.PAGES_URL) return process.env.PAGES_URL.replace(/\/+$/, '');
+  const repo = process.env.GITHUB_REPOSITORY?.match(/^([^/]+)\/(.+)$/);
+  if (repo) return pagesUrl(repo[1], repo[2]);
+  const git = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' });
+  const m = git.stdout?.trim().match(/github\.com[:/]([^/]+)\/(.+?)(\.git)?$/);
+  return m ? pagesUrl(m[1], m[2]) : null;
+}
+
+// Rewrite relative image and link paths so that they resolve from OUT_DIR.
+function rebase(line, fromDir) {
+  return line.replace(LINK, (m, lead, target) => {
+    if (!isRelative(target)) return m;
+    return lead + relative(OUT_DIR, resolve(fromDir, target)).split(sep).join('/');
+  });
+}
+
+function expand(file, downloads, filesUrl, stack = []) {
+  if (stack.includes(file)) throw new Error(`Include loop: ${[...stack, file].join(' -> ')}`);
+  const dir = dirname(file);
+  let text = readFileSync(file, 'utf8');
+  if (stack.length) text = text.replace(FRONT_MATTER, '').trim();
+
+  let fence = false;
+  return text.split('\n').map((line) => {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    if (fence) return line;
+    const inc = line.match(INCLUDE);
+    if (inc) return expand(resolve(dir, inc[1]), downloads, filesUrl, [...stack, file]);
+    const dl = line.match(DOWNLOAD);
+    if (dl) {
+      const path = resolve(dir, dl[1]);
+      const fileName = basename(path);
+      if (downloads.has(fileName) && downloads.get(fileName) !== path) {
+        throw new Error(`Two downloads have the name ${fileName}`);
+      }
+      downloads.set(fileName, path);
+      const url = `${filesUrl}/${fileName}`;
+      return `<a class="download" href="${url}">📎 ${fileName}</a>`;
+    }
+    return rebase(line, dir);
+  }).join('\n');
+}
+
+// Render one presentation. Returns the PDF path and the files that its slides link to.
+export function buildDeck(src) {
+  const srcPath = resolve(src);
+  const name = basename(srcPath, '.md');
+  const mdOut = join(OUT_DIR, `${name}.md`);
+  const pdfOut = join(dirname(srcPath), `${name}.pdf`);
+
+  const site = siteUrl();
+  if (!site) console.warn('No PAGES_URL and no GitHub origin remote: download links are relative.');
+  const filesUrl = site ? `${site}/${FILES_DIR}` : FILES_DIR;
+
+  const downloads = new Map();
+  const text = expand(srcPath, downloads, filesUrl).replaceAll('{{FILES_URL}}', filesUrl);
+  mkdirSync(OUT_DIR, { recursive: true });
+  writeFileSync(mdOut, text);
+  console.log(`Expanded ${relative(ROOT, srcPath)} => ${relative(ROOT, mdOut)}`);
+
+  const r = spawnSync('npx', ['-y', '@marp-team/marp-cli@4.1.2', '--no-stdin', '--pdf', mdOut, '-o', pdfOut],
+    { cwd: ROOT, stdio: 'inherit' });
+  if (r.status !== 0) throw new Error(`Marp failed for ${relative(ROOT, srcPath)}`);
+  return { pdf: pdfOut, downloads };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+  if (!process.argv[2]) {
+    console.error('Usage: node scripts/build-deck.mjs presentations/<deck>/<deck>.md');
+    process.exit(1);
+  }
+  buildDeck(process.argv[2]);
+}
