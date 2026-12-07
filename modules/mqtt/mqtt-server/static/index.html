@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workshop MQTT</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>ESP-IDF Workshop · MQTT</h1><span>Broker: <code id="broker"></code></span></header>
+<main>
+<section><h2>Chat</h2><div id="chat"></div></section>
+<section><h2>Devices <span id="count"></span></h2>
+<button onclick="post('/colors')" id="colors"></button><table id="devices"></table></section>
+<section><h2>Quiz</h2>
+<button onclick="post('/quiz')">Start round</button><button onclick="post('/quiz/close')">Close round</button>
+<div id="quiz"></div></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+menu "Workshop Configuration"
+
+    config WORKSHOP_BROKER_URI
+        string "MQTT broker URI"
+        default "mqtt://192.168.1.100"
+        help
+            The broker on the presenter laptop. The projector page shows it.
+
+    config WORKSHOP_NAME
+        string "Your name"
+        default "student"
+        help
+            Your name on the projector and in your topics. Use letters and digits only.
+
+    config WORKSHOP_BUTTON_GPIO
+        int "Button GPIO number"
+        range 0 48
+        default 0
+        help
+            The GPIO of the button. The BOOT button of most devkits is GPIO 0.
+
+endmenu
