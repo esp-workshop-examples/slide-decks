@@ -15,7 +15,7 @@ footer: ESP-IDF Workshop · Blink on your devkit
 1. In the dashboard, make sure that your version shows under **Installed Versions**.
 2. Click the **Open IDF Terminal** icon (the first icon). Windows opens PowerShell. macOS opens Terminal.
 
-![w:820](images/dashboard.png)
+![w:740](images/dashboard.png)
 
 <p class="muted">The folder line shows where ESP-IDF is installed, for example <code>C:\esp\v6.1.1\esp-idf</code> or <code>~/.espressif/v6.1.1/esp-idf</code>.</p>
 

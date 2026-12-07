@@ -103,7 +103,7 @@ Source: docs/en/api-reference/system/freertos_idf.rst, "Scheduling". configMAX_P
 ---
 
 <style scoped>
-pre { font-size: 20px; padding: 12px 18px; }
+pre { font-size: 18px; padding: 10px 18px; }
 </style>
 
 ## Your code at runtime

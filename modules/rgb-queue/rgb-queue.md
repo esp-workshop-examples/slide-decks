@@ -143,7 +143,7 @@ On ESP32-S3, led_task can also run on the other core. The result is the same.
 ---
 
 <style scoped>
-pre { font-size: 19px; padding: 12px 18px; margin: 8px 0; }
+pre { font-size: 17px; padding: 10px 18px; margin: 8px 0; }
 </style>
 
 ## RGB with a queue
