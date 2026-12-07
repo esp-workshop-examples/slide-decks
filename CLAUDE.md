@@ -34,10 +34,12 @@ Modules:
 - `wifi/`: Wi-Fi and HTTP concepts, then one project with `TODO 1` scan, `TODO 2` connect and status LED, `TODO 3` HTTP GET. `code/wifi-starter/` is the starter project (zip). `code/wifi_solution.c` is the solution `main.c`. `http-server/` is the HTTP server and its projector page (Python standard library only).
 - `mqtt/`: MQTT concepts, then one project with `TODO 1` hello, `TODO 2` LED color from the broker, `TODO 3` quiz buzzer. `code/mqtt-starter/` is the starter project (zip). `code/mqtt_solution.c` is the solution `main.c`. `mqtt-server/` is the broker and its projector page (`requirements.txt`).
 - `idf-walkthrough/`: one file per section: `idf-folder`, `components`, `runtime`, `examples`, `project`, `dev-loop`.
+- `freertos/`: one file per section: `tasks`, `queues`, `sync`, `events` (event groups and the event loop), `scenarios` (8 problems, each with a problem slide and an options slide), `lab`. `code/freertos-lab/` is the lab starter: `main.c` has `TODO 1` counter, `TODO 2` button, `TODO 3` sensor, `TODO 4` listeners. `main/lab.c` checks the result and logs `PASS` or `FAIL`. `code/freertos_lab_solution.c` is the solution `main.c`.
 
 Presentations:
 - `eim-idf-blink/`: Part 1 `eim/eim`, Part 2 `eim/vscode-terminal`, Part 3 the six `idf-walkthrough` sections (each with a `Part 3 · Section N of 6` divider), Part 4 `blink`, the challenges, Part 5 `rgb-queue`.
 - `wifi-http-mqtt/`: Part 1 `wifi`, Part 2 `mqtt`.
+- `freertos-primitives/`: Part 1 to Part 6: `tasks`, `queues`, `sync`, `events`, `scenarios`, `lab`.
 
 `idf-intro/` is in no presentation now.
 
