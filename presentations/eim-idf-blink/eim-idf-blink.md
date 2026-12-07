@@ -237,6 +237,29 @@ TODO: run the challenge on an ESP32-S3 course laptop and record the answers here
 
 ---
 
+## Get help
+
+# Ask the Espressif documentation
+
+<div class="cards">
+<div class="card"><span class="n">1</span><b>Documentation chatbot</b>Open <code>chat.espressif.com</code>. Ask about ESP-IDF, chips and APIs. The chatbot answers from the official documentation.</div>
+<div class="card"><span class="n">2</span><b>Documentation MCP server</b>Add <code>https://mcp.espressif.com/docs</code> to your AI agent, for example in VS Code, Cursor or Claude Code. Log in with GitHub or WeChat.</div>
+<div class="card"><span class="n">3</span><b>ESP-IDF Tools MCP server</b>ESP-IDF v6.0 and newer. Your agent sets the target, builds and flashes. It runs <code>eim run "idf.py mcp-server"</code>.</div>
+</div>
+
+<div class="tip"><strong>Setup:</strong> in the chatbot, click <b>MCP Server</b> (upper-right). Select your agent and follow the steps.</div>
+
+<!--
+Some people call the chatbot "esp-bot". The same chatbot is on espressif.com and in the ESP-IDF Programming Guide.
+Use the chatbot to learn and explore. Use the MCP servers to give your agent the documentation and the idf.py actions.
+Claude Code example for the Tools server: claude mcp add --transport stdio esp-idf-eim -- eim run "idf.py mcp-server"
+The Tools server needs the EIM "mcp" feature at installation time.
+TODO: check that EIM Easy Installation enables the "mcp" feature.
+Sources: developer.espressif.com/blog/2026/04/doc-mcp-server/ and developer.espressif.com/blog/2026/04/esp-idf-tools-mcp-server/
+-->
+
+---
+
 <!-- _class: divider -->
 <!-- _paginate: false -->
 

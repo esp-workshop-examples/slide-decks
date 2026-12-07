@@ -41,7 +41,7 @@ Ask students to open $IDF_PATH/examples/peripherals in VS Code or the file brows
 | Supported Targets | ESP32 | ESP32-C3 | ESP32-C6 | ESP32-S3 | ... |
 |---|---|---|---|---|---|
 
-<div class="warn"><strong>Do not build inside <code>IDF_PATH</code>.</strong> Always copy the example out first. A build in place adds files to your ESP-IDF folder.</div>
+<div class="tip"><strong>Tip:</strong> copy the example out of <code>IDF_PATH</code> before you build it. A build in place adds files to your ESP-IDF folder.</div>
 
 <!--
 The table header above is the format at the top of each example README.
