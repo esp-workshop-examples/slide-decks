@@ -1,0 +1,10 @@
+menu "Status LED"
+
+    config STATUS_LED_GPIO
+        int "RGB LED GPIO number"
+        range 0 48
+        default 38
+        help
+            The GPIO of the RGB LED. ESP32-S3-DevKitC-1 v1.1 uses 38. v1.0 uses 48.
+
+endmenu
