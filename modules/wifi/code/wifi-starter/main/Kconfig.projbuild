@@ -1,0 +1,27 @@
+menu "Workshop Configuration"
+
+    config WORKSHOP_WIFI_SSID
+        string "Wi-Fi SSID"
+        default "myssid"
+        help
+            The name of the Wi-Fi network.
+
+    config WORKSHOP_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default "mypassword"
+        help
+            The password of the Wi-Fi network.
+
+    config WORKSHOP_SERVER_URL
+        string "Workshop server URL"
+        default "http://192.168.1.100:8000"
+        help
+            The URL of the workshop server on the presenter laptop. The projector page shows it.
+
+    config WORKSHOP_NAME
+        string "Your name"
+        default "student"
+        help
+            Your name on the projector. Use letters and digits only.
+
+endmenu
