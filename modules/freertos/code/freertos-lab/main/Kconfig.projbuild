@@ -1,0 +1,10 @@
+menu "Workshop Configuration"
+
+    config LAB_BUTTON_GPIO
+        int "Button GPIO number"
+        range 0 48
+        default 0
+        help
+            The GPIO of the button. The BOOT button of most devkits is GPIO 0.
+
+endmenu
