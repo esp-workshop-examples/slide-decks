@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Expand <!-- include: path --> lines in a presentation, then render it to PDF with Marp.
-// <!-- download: path --> lines become links to the file on the GitHub Pages site.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+// <!-- download: path --> lines become links to the file on the GitHub Pages site. A folder becomes a zip.
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, statSync, rmSync, copyFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, basename, resolve, relative, join, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { stageProject } from './stage-project.mjs';
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const OUT_DIR = join(ROOT, 'build');
@@ -12,6 +14,22 @@ const DOWNLOAD = /^<!--\s*download:\s*(\S+)\s*-->\s*$/;
 const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n/;
 const LINK = /(\]\(|\b(?:src|href)=")([^)"\s]+)/g;
 export const FILES_DIR = 'files';
+
+const isDir = (p) => statSync(p).isDirectory();
+
+// Copy a download to dest. A folder becomes a standalone zip, with the folder at its top level.
+export function writeDownload(path, dest) {
+  if (!isDir(path)) return copyFileSync(path, dest);
+  const tmp = mkdtempSync(join(tmpdir(), 'workshop-zip-'));
+  try {
+    stageProject(path, join(tmp, basename(path)));
+    rmSync(dest, { force: true });
+    const r = spawnSync('zip', ['-r', '-X', '-q', dest, basename(path)], { cwd: tmp, stdio: 'inherit' });
+    if (r.status !== 0) throw new Error(`zip failed for ${path}`);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
 
 const isRelative = (p) => !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(p);
 
@@ -53,7 +71,7 @@ function expand(file, downloads, filesUrl, stack = []) {
     const dl = line.match(DOWNLOAD);
     if (dl) {
       const path = resolve(dir, dl[1]);
-      const fileName = basename(path);
+      const fileName = isDir(path) ? `${basename(path)}.zip` : basename(path);
       if (downloads.has(fileName) && downloads.get(fileName) !== path) {
         throw new Error(`Two downloads have the name ${fileName}`);
       }

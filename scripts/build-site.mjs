@@ -2,7 +2,7 @@
 // Build every presentation into site/: the PDFs, the download files and an index page.
 import { readdirSync, existsSync, mkdirSync, rmSync, copyFileSync, writeFileSync } from 'node:fs';
 import { dirname, basename, resolve, join } from 'node:path';
-import { buildDeck, siteUrl, FILES_DIR } from './build-deck.mjs';
+import { buildDeck, siteUrl, writeDownload, FILES_DIR } from './build-deck.mjs';
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const SITE = join(ROOT, 'site');
@@ -25,7 +25,7 @@ for (const deck of decks) {
     files.set(fileName, path);
   }
 }
-for (const [fileName, path] of files) copyFileSync(path, join(SITE, FILES_DIR, fileName));
+for (const [fileName, path] of files) writeDownload(path, join(SITE, FILES_DIR, fileName));
 
 const list = (items, dir = '') => items.map((n) => `<li><a href="${dir}${n}">${n}</a></li>`).join('\n');
 writeFileSync(join(SITE, 'index.html'), `<!DOCTYPE html>

@@ -4,7 +4,9 @@
 # Rendered output (build with Marp CLI, see CLAUDE.md)
 *.pdf
 *.pptx
-*.html
+presentations/**/*.html
+modules/**/*.html
+!modules/**/static/*.html
 
 # Node
 node_modules/
