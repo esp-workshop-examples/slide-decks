@@ -18,6 +18,8 @@ presentations/<deck>/
   <deck>.pdf                     rendered output (not committed)
 scripts/build-deck.mjs           expands includes into build/<deck>.md, then renders the PDF
 scripts/build-site.mjs           builds all decks into site/: PDFs, download files, index.html
+scripts/site/                    style.css and site.js of the site index page (sidebar of workshops, one panel each)
+presentations/order.txt          workshop order on the site index, one deck folder per line
 scripts/stage-project.mjs        copies a project and the common components that it uses into one folder
 .github/workflows/pages.yml      builds site/ and publishes it to GitHub Pages on each push to main
 site/                            GitHub Pages output (not committed)

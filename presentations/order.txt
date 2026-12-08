@@ -1,0 +1,5 @@
+# Workshop order on the site index. One presentation folder per line.
+# A presentation that is not in this list comes last.
+eim-idf-blink
+wifi-http-mqtt
+freertos-primitives

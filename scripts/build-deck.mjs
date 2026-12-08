@@ -83,7 +83,42 @@ function expand(file, downloads, filesUrl, stack = []) {
   }).join('\n');
 }
 
-// Render one presentation. Returns the PDF path and the files that its slides link to.
+const clean = (s) => s.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\*\*|__/g, '').replace(/\s+/g, ' ').trim();
+
+// Read the outline of an expanded presentation: cover text, parts, and the slide of each download.
+function outline(text) {
+  const title = text.match(FRONT_MATTER)?.[0].match(/^title:\s*(.+)$/m)?.[1].trim();
+  const lines = text.replace(FRONT_MATTER, '').split('\n');
+  const parts = [];
+  const loose = [];
+  let slide = 1, fence = false, comment = false, divider = false, h2 = '', heading = '', subtitle = '';
+  for (const line of lines) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    if (fence) continue;
+    if (comment) { comment = !line.includes('-->'); continue; }
+    if (/^\s*<!--/.test(line)) {
+      if (/_class:\s*divider/.test(line)) divider = true;
+      comment = !line.includes('-->');
+      continue;
+    }
+    if (/^---\s*$/.test(line)) { slide++; divider = false; h2 = heading = ''; continue; }
+    if (line.startsWith('## ')) { h2 = clean(line.slice(3)); continue; }
+    if (line.startsWith('# ')) {
+      heading = clean(line.slice(2));
+      const part = divider && h2.match(/^Part (\d+)(?:\s*·\s*(.+))?$/);
+      if (part && Number(part[1]) !== parts.at(-1)?.n) {
+        parts.push({ n: Number(part[1]), tag: part[2] ?? '', title: heading, slide, files: [] });
+      }
+      continue;
+    }
+    if (slide === 1 && heading && !subtitle && line.trim() && !/^[!<]/.test(line.trim())) subtitle = clean(line);
+    const dl = line.match(/class="download" href="[^"]*?([^"/]+)"/);
+    if (dl) (parts.at(-1)?.files ?? loose).push({ name: dl[1], slide, heading });
+  }
+  return { title, subtitle, slides: slide, parts, loose };
+}
+
+// Render one presentation. Returns the PDF path, the files that its slides link to, and its outline.
 export function buildDeck(src) {
   const srcPath = resolve(src);
   const name = basename(srcPath, '.md');
@@ -103,7 +138,7 @@ export function buildDeck(src) {
   const r = spawnSync('npx', ['-y', '@marp-team/marp-cli@4.1.2', '--no-stdin', '--pdf', mdOut, '-o', pdfOut],
     { cwd: ROOT, stdio: 'inherit' });
   if (r.status !== 0) throw new Error(`Marp failed for ${relative(ROOT, srcPath)}`);
-  return { pdf: pdfOut, downloads };
+  return { pdf: pdfOut, downloads, outline: outline(text) };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {

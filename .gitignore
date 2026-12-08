@@ -17,4 +17,4 @@ node_modules/
 
 # Expanded presentations and the Pages site (scripts/build-deck.mjs, build-site.mjs)
 build/
-site/
+/site/
